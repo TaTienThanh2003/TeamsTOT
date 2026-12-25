@@ -6,7 +6,7 @@
         public Guid? UserId { get; set; }
         public string HttpMethod { get; set; } = "";
         public string Endpoint { get; set; } = "";
-        public DateTime Timestamp { get; set; } = DateTime.Now;
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string? Details { get; set; }
     }
 }

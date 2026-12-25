@@ -6,19 +6,35 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace backTOT.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateDatabase : Migration
+    public partial class InitPostgres : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
+                name: "AuditLogs",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    HttpMethod = table.Column<string>(type: "text", nullable: false),
+                    Endpoint = table.Column<string>(type: "text", nullable: false),
+                    Timestamp = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Details = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AuditLogs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Catalogs",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    DesVI = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DesEN = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    DesVI = table.Column<string>(type: "text", nullable: true),
+                    DesEN = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -29,9 +45,9 @@ namespace backTOT.Migrations
                 name: "Permissions",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -42,13 +58,13 @@ namespace backTOT.Migrations
                 name: "Plans",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TitleVI = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    TitleEN = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    DesVI = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DesEN = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Price = table.Column<decimal>(type: "decimal(10,2)", nullable: false),
-                    TrialPeriodDays = table.Column<int>(type: "int", nullable: false, defaultValue: 30)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TitleVI = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    TitleEN = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    DesVI = table.Column<string>(type: "text", nullable: true),
+                    DesEN = table.Column<string>(type: "text", nullable: true),
+                    Price = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
+                    TrialPeriodDays = table.Column<int>(type: "integer", nullable: false, defaultValue: 30)
                 },
                 constraints: table =>
                 {
@@ -59,9 +75,9 @@ namespace backTOT.Migrations
                 name: "Roles",
                 columns: table => new
                 {
-                    RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    RoleName = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    RoleId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RoleName = table.Column<string>(type: "text", nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -72,16 +88,16 @@ namespace backTOT.Migrations
                 name: "Users",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    FullName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(12)", maxLength: 12, nullable: true),
-                    Image = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Des = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsVerified = table.Column<bool>(type: "bit", nullable: false),
-                    VerificationToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    VerificationTokenExpiry = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    FullName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    Email = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Password = table.Column<string>(type: "text", nullable: false),
+                    Phone = table.Column<string>(type: "character varying(12)", maxLength: 12, nullable: true),
+                    Image = table.Column<string>(type: "text", nullable: true),
+                    Des = table.Column<string>(type: "text", nullable: true),
+                    IsVerified = table.Column<bool>(type: "boolean", nullable: false),
+                    VerificationToken = table.Column<string>(type: "text", nullable: true),
+                    VerificationTokenExpiry = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     created_ad = table.Column<DateOnly>(type: "date", nullable: false)
                 },
                 constraints: table =>
@@ -93,17 +109,17 @@ namespace backTOT.Migrations
                 name: "Courses",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CatalogId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    TitleVI = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    TitleEN = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    DesVI = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DesEN = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CountDay = table.Column<int>(type: "int", nullable: false),
-                    price = table.Column<decimal>(type: "decimal(10,2)", nullable: false),
-                    Mode = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Img = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Num = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    CatalogId = table.Column<Guid>(type: "uuid", nullable: true),
+                    TitleVI = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    TitleEN = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    DesVI = table.Column<string>(type: "text", nullable: true),
+                    DesEN = table.Column<string>(type: "text", nullable: true),
+                    CountDay = table.Column<int>(type: "integer", nullable: false),
+                    price = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
+                    Mode = table.Column<string>(type: "text", nullable: true),
+                    Img = table.Column<string>(type: "text", nullable: false),
+                    Num = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -120,9 +136,9 @@ namespace backTOT.Migrations
                 name: "RolePermissions",
                 columns: table => new
                 {
-                    RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    PermissionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsGranted = table.Column<bool>(type: "bit", nullable: false)
+                    RoleId = table.Column<Guid>(type: "uuid", nullable: false),
+                    PermissionId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsGranted = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -145,12 +161,12 @@ namespace backTOT.Migrations
                 name: "Topics",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    WordCount = table.Column<int>(type: "int", nullable: false),
-                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Des = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    UsersCreated_id = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    WordCount = table.Column<int>(type: "integer", nullable: false),
+                    ImageUrl = table.Column<string>(type: "text", nullable: false),
+                    Des = table.Column<string>(type: "text", nullable: true),
+                    UsersCreated_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -167,13 +183,13 @@ namespace backTOT.Migrations
                 name: "User_plans",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    User_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Plan_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    User_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Plan_id = table.Column<Guid>(type: "uuid", nullable: false),
                     Start_date = table.Column<DateOnly>(type: "date", nullable: false),
                     End_date = table.Column<DateOnly>(type: "date", nullable: true),
                     created_ad = table.Column<DateOnly>(type: "date", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "ACTIVE")
+                    Status = table.Column<string>(type: "text", nullable: false, defaultValue: "ACTIVE")
                 },
                 constraints: table =>
                 {
@@ -196,9 +212,9 @@ namespace backTOT.Migrations
                 name: "UserPermissions",
                 columns: table => new
                 {
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    PermissionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsGranted = table.Column<bool>(type: "bit", nullable: false)
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    PermissionId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsGranted = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -221,8 +237,8 @@ namespace backTOT.Migrations
                 name: "UserRoles",
                 columns: table => new
                 {
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RoleId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -245,9 +261,9 @@ namespace backTOT.Migrations
                 name: "Carts",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Users_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Course_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Users_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Course_id = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -270,12 +286,12 @@ namespace backTOT.Migrations
                 name: "CourseOff",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    course_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Time = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Schedule = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    course_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Time = table.Column<string>(type: "text", nullable: false),
+                    Schedule = table.Column<string>(type: "text", nullable: false),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
-                    Status = table.Column<bool>(type: "bit", nullable: false)
+                    Status = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -292,9 +308,9 @@ namespace backTOT.Migrations
                 name: "CourseTeachers",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CourseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TeacherId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    CourseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TeacherId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -317,9 +333,9 @@ namespace backTOT.Migrations
                 name: "Enrollments",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Student_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Courses_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Student_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Courses_id = table.Column<Guid>(type: "uuid", nullable: false),
                     Start_date = table.Column<DateOnly>(type: "date", nullable: false),
                     End_date = table.Column<DateOnly>(type: "date", nullable: true),
                     created_ad = table.Column<DateOnly>(type: "date", nullable: false)
@@ -345,11 +361,11 @@ namespace backTOT.Migrations
                 name: "Reviews",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CourseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Star = table.Column<int>(type: "int", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CourseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Content = table.Column<string>(type: "text", nullable: false),
+                    Star = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -372,14 +388,14 @@ namespace backTOT.Migrations
                 name: "Schedules",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    StudentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Courses_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DayOfWeek = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TimeLearn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    StudentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Courses_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    DayOfWeek = table.Column<string>(type: "text", nullable: false),
+                    TimeLearn = table.Column<string>(type: "text", nullable: false),
                     Start_date = table.Column<DateOnly>(type: "date", nullable: false),
                     End_date = table.Column<DateOnly>(type: "date", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -402,11 +418,11 @@ namespace backTOT.Migrations
                 name: "Scores",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Student_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Courses_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Test_name = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    Score = table.Column<decimal>(type: "decimal(10,2)", nullable: true),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Student_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Courses_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Test_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    Score = table.Column<decimal>(type: "numeric(10,2)", nullable: true),
                     Date_taken = table.Column<DateOnly>(type: "date", nullable: false)
                 },
                 constraints: table =>
@@ -430,13 +446,13 @@ namespace backTOT.Migrations
                 name: "Sections",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TitleVI = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TitleEN = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DesVI = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DesEN = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Courses_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Position = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TitleVI = table.Column<string>(type: "text", nullable: false),
+                    TitleEN = table.Column<string>(type: "text", nullable: false),
+                    DesVI = table.Column<string>(type: "text", nullable: true),
+                    DesEN = table.Column<string>(type: "text", nullable: true),
+                    Courses_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Position = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -453,8 +469,8 @@ namespace backTOT.Migrations
                 name: "TopicsUsers",
                 columns: table => new
                 {
-                    TopicsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UsersId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    TopicsId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UsersId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -477,10 +493,10 @@ namespace backTOT.Migrations
                 name: "UserTopics",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UsersId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TopicsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsComplete = table.Column<bool>(type: "bit", nullable: false, defaultValue: false)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UsersId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TopicsId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsComplete = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false)
                 },
                 constraints: table =>
                 {
@@ -503,19 +519,19 @@ namespace backTOT.Migrations
                 name: "Vocabularys",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Topics_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Word = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    WordType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Phonetic = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    DefVi = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ExampleEn = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ExampleVn = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Img = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    AudioUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Level = table.Column<int>(type: "int", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UsersId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Topics_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Word = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    WordType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Phonetic = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    DefVi = table.Column<string>(type: "text", nullable: false),
+                    ExampleEn = table.Column<string>(type: "text", nullable: false),
+                    ExampleVn = table.Column<string>(type: "text", nullable: false),
+                    Img = table.Column<string>(type: "text", nullable: false),
+                    AudioUrl = table.Column<string>(type: "text", nullable: false),
+                    Level = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UsersId = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -537,15 +553,15 @@ namespace backTOT.Migrations
                 name: "Lessons",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Section_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TitleVI = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TitleEN = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DesVI = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DesEN = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Video_url = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Completed = table.Column<bool>(type: "bit", nullable: true, defaultValue: false),
-                    Position = table.Column<int>(type: "int", nullable: false, defaultValue: 0)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Section_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TitleVI = table.Column<string>(type: "text", nullable: false),
+                    TitleEN = table.Column<string>(type: "text", nullable: false),
+                    DesVI = table.Column<string>(type: "text", nullable: true),
+                    DesEN = table.Column<string>(type: "text", nullable: true),
+                    Video_url = table.Column<string>(type: "text", nullable: true),
+                    Completed = table.Column<bool>(type: "boolean", nullable: true, defaultValue: false),
+                    Position = table.Column<int>(type: "integer", nullable: false, defaultValue: 0)
                 },
                 constraints: table =>
                 {
@@ -562,11 +578,11 @@ namespace backTOT.Migrations
                 name: "UserVocabularys",
                 columns: table => new
                 {
-                    Student_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    VocabularyId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TopicId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true)
+                    Student_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    VocabularyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TopicId = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true)
                 },
                 constraints: table =>
                 {
@@ -594,13 +610,13 @@ namespace backTOT.Migrations
                 name: "Comments",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Lesson_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    User_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Text = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Likes = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
-                    DisLikes = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
-                    Parent_id = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Lesson_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    User_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Text = table.Column<string>(type: "text", nullable: false),
+                    Likes = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    DisLikes = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    Parent_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -629,11 +645,11 @@ namespace backTOT.Migrations
                 name: "Lesson_notes",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Lesson_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    User_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Text = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Video_time = table.Column<TimeSpan>(type: "time", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Lesson_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    User_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Text = table.Column<string>(type: "text", nullable: false),
+                    Video_time = table.Column<TimeSpan>(type: "interval", nullable: false),
                     created_ad = table.Column<DateOnly>(type: "date", nullable: false)
                 },
                 constraints: table =>
@@ -657,10 +673,10 @@ namespace backTOT.Migrations
                 name: "UserLessons",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Student_id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    LessonsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsComplete = table.Column<bool>(type: "bit", nullable: false, defaultValue: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Student_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    LessonsId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsComplete = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true)
                 },
                 constraints: table =>
                 {
@@ -840,8 +856,7 @@ namespace backTOT.Migrations
                 name: "IX_Users_FullName",
                 table: "Users",
                 column: "FullName",
-                unique: true,
-                filter: "[FullName] IS NOT NULL");
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserTopics_TopicsId",
@@ -872,11 +887,25 @@ namespace backTOT.Migrations
                 name: "IX_Vocabularys_UsersId",
                 table: "Vocabularys",
                 column: "UsersId");
+
+            // Supabase: bat RLS de Data API (khoa anon) khong doc duoc bang.
+            // Backend ket noi bang chu so huu bang nen khong bi anh huong.
+            migrationBuilder.Sql(@"
+DO $$
+DECLARE r record;
+BEGIN
+    FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', r.tablename);
+    END LOOP;
+END $$;");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "AuditLogs");
+
             migrationBuilder.DropTable(
                 name: "Carts");
 

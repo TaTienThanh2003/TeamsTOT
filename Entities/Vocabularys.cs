@@ -18,7 +18,7 @@ namespace backTOT.Entitys
         public string Img { get; set; }
         public string AudioUrl { get; set; }
         public int Level { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         
         // relation
         public Topics topics { get; set; }

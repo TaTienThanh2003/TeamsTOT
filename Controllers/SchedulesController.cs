@@ -100,7 +100,7 @@ namespace backTOT.Controllers
                     DayOfWeek = schedulesDto.DayOfWeek,
                     TimeLearn = schedulesDto.TimeLearn,
                     Start_date = DateOnly.FromDateTime(DateTime.Now),
-                    CreatedAt = DateTime.Now,
+                    CreatedAt = DateTime.UtcNow,
 
                     Courses = course
                 };

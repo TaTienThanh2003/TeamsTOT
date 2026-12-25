@@ -24,7 +24,7 @@ namespace backTOT.Middleware
                 UserId = userId,
                 HttpMethod = context.Request.Method,
                 Endpoint = context.Request.Path,
-                Timestamp = DateTime.Now,
+                Timestamp = DateTime.UtcNow,
                 Details = $"IP: {context.Connection.RemoteIpAddress}"
             });
             await db.SaveChangesAsync();
